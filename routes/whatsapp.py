@@ -39,15 +39,26 @@ def webhook():
 
 def get_ai_response(user_message):
     if not GEMINI_API_KEY: return "API Key missing in Render."
+    
+    # یہاں ہم نے ماڈل کا نام 'gemini-1.5-flash' رکھا ہے جو کہ آپ کے 'Flash-Lite' کے برابر ہے
     url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={GEMINI_API_KEY}"
     headers = {'Content-Type': 'application/json'}
     data = {"contents": [{"parts": [{"text": user_message}]}]}
+    
     try:
         response = requests.post(url, headers=headers, json=data)
         result = response.json()
-        return result['candidates'][0]['content']['parts'][0]['text']
+        
+        # اگر جواب صحیح آیا تو ٹیکسٹ نکال کر دیں
+        if 'candidates' in result and len(result['candidates']) > 0:
+            return result['candidates'][0]['content']['parts'][0]['text']
+        else:
+            # اگر Google کی طرف سے کوئی ایرر آیا تو اسے رینڈر کے لاگز میں دکھائیں
+            print(f"Gemini Error Details: {result}")
+            return "Sorry, AI service is currently facing an issue. Please try again later."
+            
     except Exception as e:
-        print(f"Gemini API Error: {e}")
+        print(f"Gemini API Exception: {e}")
         return "Sorry, main is waqt jawab nahi de sakta."
 
 def send_whatsapp_message(to_number, message_text):
